@@ -10,6 +10,7 @@
 //	l:set_texture("internal\\internal_light_attpoint")
 //	l:set_glow("glow\\glow_orange", 0.6)
 //	l:set_enabled(true)        l:enabled()
+//	The light lives while the Lua object lives; disable it before dropping it.
 ////////////////////////////////////////////////////////////////////////////
 
 #include "StdAfx.h"
