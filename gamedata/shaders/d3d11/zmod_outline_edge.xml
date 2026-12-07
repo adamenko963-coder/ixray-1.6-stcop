@@ -1,0 +1,7 @@
+<w>
+	<!-- ZMOD outline: draws mask edges over the final image -->
+	<element_nd_0 vs="stub_notransform_t" ps="zmod_outline_edge" fog="false" zread="false" zwrite="false">
+		<blend status="true" src="srcalpha" dest="invsrcalpha" />
+		<texture name="s_zmod_mask" rt="$user$zmod_outline" />
+	</element_nd_0>
+</w>

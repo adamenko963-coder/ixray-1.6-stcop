@@ -1,0 +1,39 @@
+name: ZMOD shader check
+
+on:
+  push:
+    paths:
+      - 'gamedata/shaders/d3d11/zmod_*'
+      - '.github/workflows/zmod-shader-check.yml'
+  workflow_dispatch:
+
+jobs:
+  fxc:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            gamedata/shaders
+      - name: Compile ZMOD shaders with fxc
+        shell: pwsh
+        run: |
+          $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter fxc.exe | Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+          Write-Host "fxc: $($fxc.FullName)"
+          $inc = "gamedata/shaders/d3d11"
+          $fail = 0
+          function Run($args2) {
+            & $fxc.FullName /nologo /Fo NUL @args2
+            if ($LASTEXITCODE -ne 0) { $script:fail++ }
+          }
+          foreach ($skin in @('SKIN_NONE','SKIN_0','SKIN_1','SKIN_2','SKIN_3','SKIN_4')) {
+            Write-Host "== mask VS $skin"
+            Run @('/T','vs_5_0','/E','main','/D',"$skin=1",'/I',$inc,"$inc/zmod_outline_mask.vs.hlsl")
+          }
+          Write-Host "== mask PS"
+          Run @('/T','ps_5_0','/E','main','/D','SKIN_NONE=1','/I',$inc,"$inc/zmod_outline_mask.ps.hlsl")
+          Write-Host "== edge PS"
+          Run @('/T','ps_5_0','/E','main','/D','SKIN_NONE=1','/I',$inc,"$inc/zmod_outline_edge.ps.hlsl")
+          Write-Host "== reference: stub_notransform_t VS"
+          Run @('/T','vs_5_0','/E','main','/I',$inc,"$inc/stub_notransform_t.vs.hlsl")
+          if ($fail -gt 0) { Write-Error "$fail shader(s) failed"; exit 1 }

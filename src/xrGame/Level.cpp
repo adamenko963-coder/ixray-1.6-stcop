@@ -202,6 +202,7 @@ CLevel::CLevel():
 
 extern CAI_Space *g_ai_space;
 
+void zmod_outline_clear();
 CLevel::~CLevel()
 {
 	PROF_EVENT("CLevel::~CLevel");
@@ -211,6 +212,7 @@ CLevel::~CLevel()
 	delete_data					(hud_zones_list);
 	hud_zones_list				= nullptr;
 
+	zmod_outline_clear			();
 	Msg							("- Destroying level");
 
 	g_pEventManager->Event.Handler_Detach	(eEntitySpawn,	this);
@@ -754,8 +756,12 @@ extern	Flags32	dbg_net_Draw_Flags;
 
 extern UI_API void draw_wnds_rects();
 
+void zmod_outline_submit();
+void zmod_outline_clear();
+
 void CLevel::OnRender()
 {
+	zmod_outline_submit();
 	inherited::OnRender	();
 
 	if (!game)

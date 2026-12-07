@@ -258,6 +258,17 @@ public:
 	virtual void					add_Visual					(IRenderVisual*	V);			// add visual leaf	(no culling performed at all)
 	virtual void					add_Geometry				(IRenderVisual*	V	);			// add visual(s)	(all culling performed)
 
+	// ZMOD outline
+	virtual void					add_Outline					(IRenderVisual* V, const Fmatrix& xform, const Fcolor& color) override;
+	void							render_outlines				();
+	struct zmod_outline_item { dxRender_Visual* V; Fmatrix X; Fcolor C; };
+	xr_vector<zmod_outline_item>	m_zmod_outlines;
+	u32								m_zmod_outlines_frame = 0;
+	ref_shader						m_zmod_outline_mask[5];		// skinning: none,1,2,3,4
+	ref_shader						m_zmod_outline_edge;
+	bool							m_zmod_outline_ready = false;
+	void							zmod_outline_draw_visual	(dxRender_Visual* V, const Fmatrix& X, const Fcolor& C);
+
 	// wallmarks
 	virtual void					add_StaticWallmark			(ref_shader& S, const Fvector& P, float s, CDB::TRI* T, Fvector* V, bool UseCameraDirection = false);
 	virtual void					add_StaticWallmark			(IWallMarkArray *pArray, const Fvector& P, float s, CDB::TRI* T, Fvector* V, bool UseCameraDirection = false) override;

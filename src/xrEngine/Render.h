@@ -311,6 +311,9 @@ public:
 	virtual u32						memory_usage			()											{ return 0;};
 
 	// Constructor/destructor
+	// ZMOD: draw a screen-space outline around a visual this frame (R4 only, others ignore)
+	virtual void					add_Outline				(IRenderVisual* V, const Fmatrix& xform, const Fcolor& color) {};
+
 	virtual ~IRender_interface() = default;
 protected:
 	virtual	void					ScreenshotImpl			(ScreenshotMode mode, LPCSTR name, CMemoryWriter* memory_writer) {};

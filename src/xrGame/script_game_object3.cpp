@@ -1864,3 +1864,42 @@ void CScriptGameObject::SetSubIcon(bool m_custom_mark, Fvector2 m_custom_mark_of
 		iitem->m_custom_mark_clr = m_custom_mark_clr;
 	}
 }
+
+
+// ---- ZMOD: outlines -------------------------------------------------------
+static xr_map<u16, Fcolor> g_zmod_outlines;
+
+void CScriptGameObject::SetOutline(bool enable, float r, float g, float b)
+{
+	const u16 id = object().ID();
+	if (enable)
+	{
+		Fcolor c;
+		c.set(r, g, b, 1.f);
+		g_zmod_outlines[id] = c;
+	}
+	else
+		g_zmod_outlines.erase(id);
+}
+
+// called every frame from CLevel::OnRender, before the scene is rendered
+void zmod_outline_submit()
+{
+	for (auto it = g_zmod_outlines.begin(); it != g_zmod_outlines.end();)
+	{
+		CObject* O = Level().Objects.net_Find(it->first);
+		if (!O || O->getDestroy())
+		{
+			it = g_zmod_outlines.erase(it);
+			continue;
+		}
+		if (O->Visual())
+			::Render->add_Outline(O->Visual(), O->XFORM(), it->second);
+		++it;
+	}
+}
+
+void zmod_outline_clear()
+{
+	g_zmod_outlines.clear();
+}

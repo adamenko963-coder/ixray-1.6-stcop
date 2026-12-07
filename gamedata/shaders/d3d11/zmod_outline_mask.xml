@@ -1,0 +1,5 @@
+<w>
+	<!-- ZMOD outline: silhouette of an object into $user$zmod_outline (no depth test) -->
+	<element_nd_0 vs="zmod_outline_mask" ps="zmod_outline_mask" fog="false" zread="false" zwrite="false">
+	</element_nd_0>
+</w>

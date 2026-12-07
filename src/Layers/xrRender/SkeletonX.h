@@ -28,6 +28,9 @@ protected:
 	ref_smem<u16>			BonesUsed	;		// actual bones which have influence on vertices
 
 	u16						RenderMode	;	
+public:
+	u16						zmod_RenderMode() const { return RenderMode; }
+protected:
 	u16						ChildIDX	;
 
 	// render-mode specifics

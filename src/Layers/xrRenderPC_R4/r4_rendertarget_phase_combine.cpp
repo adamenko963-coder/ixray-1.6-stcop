@@ -397,6 +397,11 @@ void CRenderTarget::phase_combine()
 		phase_pp();
 	}
 
+	{
+		GPU_EVENT(zmod_outlines);
+		RImplementation.render_outlines();
+	}
+
 	//	Re-adapt luminance
 	RCache.set_Stencil(FALSE);
 

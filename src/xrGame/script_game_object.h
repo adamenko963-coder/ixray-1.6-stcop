@@ -949,6 +949,8 @@ public:
 			//Anything with PPhysicShell (ie. car, actor, stalker, monster, heli)
 			void				ForceSetPosition(Fvector pos, bool bActivate = false);
 			void				ForceSetTransform(Fvector pos, Fvector hpb, bool bActivate = false);
+			// ZMOD: screen-space outline (r,g,b 0..1), visible through grass/walls
+			void				SetOutline(bool enable, float r, float g, float b);
 
 			//Artifacts
 			float				GetArtefactHealthRestoreSpeed();
