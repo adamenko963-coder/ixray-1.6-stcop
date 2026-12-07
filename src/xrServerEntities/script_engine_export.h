@@ -34,6 +34,7 @@
 #	include "script_sound_info.h"
 #	include "script_sound.h"
 #	include "script_particles.h"
+#	include "script_light.h"
 #	include "script_binder_object.h"
 #	include "action_planner_action.h"
 #	include "action_planner.h"

@@ -185,6 +185,7 @@ void export_classes	(lua_State *L)
 	CScriptMovementAction::script_register(L);
 	CScriptObjectAction::script_register(L);
 	CScriptParticles::script_register(L);
+	CScriptLight::script_register(L);
 	CScriptParticleAction::script_register(L);
 	CScriptRenderDevice::script_register(L);
 	CScriptSound::script_register(L);
