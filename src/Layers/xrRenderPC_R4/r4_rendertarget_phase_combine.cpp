@@ -392,15 +392,16 @@ void CRenderTarget::phase_combine()
 		GPU_EVENT(PhaseAberration);
 		PhaseAberration();
 	}
+	// ZMOD: outlines go onto rt_Back_Buffer before phase_pp copies it to the output
+	{
+		GPU_EVENT(zmod_outlines);
+		RImplementation.render_outlines();
+	}
 	{
 		GPU_EVENT(phase_pp);
 		phase_pp();
 	}
 
-	{
-		GPU_EVENT(zmod_outlines);
-		RImplementation.render_outlines();
-	}
 
 	//	Re-adapt luminance
 	RCache.set_Stencil(FALSE);
