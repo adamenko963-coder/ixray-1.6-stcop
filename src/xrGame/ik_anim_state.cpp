@@ -57,7 +57,30 @@ IC bool b_is_blending( const CBlend* current_blend, const CBlend* b )
 
 }
 
+// ZMOD: foot IK sometimes reads motion marks through a stale blend / invalid motion id
+// (crash in motion_marks::pick_mark). Validate ids and guard with SEH so a bad
+// blend only disables foot glue for one frame instead of killing the game.
 void	ik_anim_state::update		( IKinematicsAnimated *K, const	CBlend *b, u16 i )
+{
+#ifdef _MSC_VER
+	__try
+	{
+		update_impl( K, b, i );
+	}
+	__except( EXCEPTION_EXECUTE_HANDLER )
+	{
+		is_step		= false;
+		is_idle		= false;
+		do_glue		= false;
+		is_blending	= false;
+		current_blend = 0;
+	}
+#else
+	update_impl( K, b, i );
+#endif
+}
+
+void	ik_anim_state::update_impl	( IKinematicsAnimated *K, const	CBlend *b, u16 i )
 {
  //Andy	is_step = m && b && blend_in( *b, m->get_interval( i ) );
 	VERIFY( K );
@@ -65,11 +88,13 @@ void	ik_anim_state::update		( IKinematicsAnimated *K, const	CBlend *b, u16 i )
 	is_idle		= false;
 	do_glue		= false;
 	is_blending	= false;
-	if( !b )
+	if( !b || !b->motionID.valid() || b->blend_state() == CBlend::eFREE_SLOT )
 	{
 		current_blend = 0;
 		return;
 	}
+	if( current_blend && ( !current_blend->motionID.valid() || current_blend->blend_state() == CBlend::eFREE_SLOT ) )
+		current_blend = 0;
 	CMotionDef	&m_def_new = *K->LL_GetMotionDef( b->motionID );
 	
 	if( m_def_new.marks.size() <= i )
@@ -105,7 +130,26 @@ void	ik_anim_state::update		( IKinematicsAnimated *K, const	CBlend *b, u16 i )
 
 bool	ik_anim_state::time_step_begin	( IKinematicsAnimated *K, const CBlend& B, u16 limb_id, float &time )
 {
+#ifdef _MSC_VER
+	__try
+	{
+		return time_step_begin_impl( K, B, limb_id, time );
+	}
+	__except( EXCEPTION_EXECUTE_HANDLER )
+	{
+		time = 0;
+		return false;
+	}
+#else
+	return time_step_begin_impl( K, B, limb_id, time );
+#endif
+}
+
+bool	ik_anim_state::time_step_begin_impl	( IKinematicsAnimated *K, const CBlend& B, u16 limb_id, float &time )
+{
 	time = 0;
+	if( !B.motionID.valid() )
+		return false;
 	CMotionDef	&m_def_cur = *K->LL_GetMotionDef( B.motionID );
 	if( m_def_cur.marks.size() <= limb_id ||  !!( m_def_cur.flags & esmIdle ) )
 		return false;

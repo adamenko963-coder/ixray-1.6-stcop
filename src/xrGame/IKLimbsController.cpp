@@ -60,7 +60,7 @@ void	CIKLimbsController::LimbSetup( )
 
 void	CIKLimbsController::LimbCalculate( SCalculateData &cd )
 {
-	cd.do_collide	= m_legs_blend && !cd.m_limb->KinematicsAnimated()->LL_GetMotionDef( m_legs_blend->motionID )->marks.empty() ;//m_legs_blend->;
+	cd.do_collide	= m_legs_blend && m_legs_blend->motionID.valid() && !cd.m_limb->KinematicsAnimated()->LL_GetMotionDef( m_legs_blend->motionID )->marks.empty() ;//m_legs_blend->;
 	cd.m_limb->ApplyState( cd );
 }
 
