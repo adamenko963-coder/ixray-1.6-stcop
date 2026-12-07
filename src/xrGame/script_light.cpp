@@ -75,7 +75,7 @@ void CScriptLight::SetRGB(float r, float g, float b)
 
 void CScriptLight::SetRange(float range)
 {
-	Range = _max(range, 0.1f);
+	Range = std::max(range, 0.1f);
 	LightRender->set_range(Range);
 }
 
