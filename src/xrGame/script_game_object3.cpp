@@ -1732,7 +1732,6 @@ void CScriptGameObject::ForceSetTransform(Fvector pos, Fvector hpb, bool bActiva
 	Fmatrix M;
 	M.setHPB(hpb.x, hpb.y, hpb.z);
 	M.translate_over(pos);
-	object().ForceTransform(M);
 
 	if (CPhysicsShellHolder* sh = object().cast_physics_shell_holder())
 	{
@@ -1741,11 +1740,22 @@ void CScriptGameObject::ForceSetTransform(Fvector pos, Fvector hpb, bool bActiva
 			sh->activate_physic_shell();
 		}
 
-		if (sh->PPhysicsShell())
+		CPhysicsShell* shell = sh->PPhysicsShell();
+		if (shell && shell->isActive())
 		{
-			sh->PPhysicsShell()->SetTransform(M, mh_unspecified);
+			// Move every element relative to the current pose and reset
+			// interpolation so the visual follows immediately.
+			shell->SetGlTransformDynamic(M);
+			Fvector zero;
+			zero.set(0.f, 0.f, 0.f);
+			shell->set_LinearVel(zero);
+			shell->set_AngularVel(zero);
+			shell->mXFORM.set(M);
 		}
 	}
+
+	object().XFORM().set(M);
+	object().spatial_move();
 }
 
 LPCSTR CScriptGameObject::bones_protection_sect()
