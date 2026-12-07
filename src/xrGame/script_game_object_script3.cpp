@@ -384,6 +384,7 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
 		.def("bone_visible", 				&CScriptGameObject::IsBoneVisible)
 		.def("set_bone_visible", 			&CScriptGameObject::SetBoneVisible)
 		.def("force_set_position", 			&CScriptGameObject::ForceSetPosition)
+		.def("force_set_transform", 			&CScriptGameObject::ForceSetTransform)
 		.def("set_spatial_type", 			&CScriptGameObject::SetSpatialType)
 		.def("get_spatial_type", 			&CScriptGameObject::GetSpatialType)
 		.def("remove_danger", 				&CScriptGameObject::RemoveDanger)

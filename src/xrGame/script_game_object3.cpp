@@ -1727,6 +1727,27 @@ void CScriptGameObject::ForceSetPosition(Fvector pos, bool bActivate)
 	}
 }								 
 
+void CScriptGameObject::ForceSetTransform(Fvector pos, Fvector hpb, bool bActivate)
+{
+	Fmatrix M;
+	M.setHPB(hpb.x, hpb.y, hpb.z);
+	M.translate_over(pos);
+	object().ForceTransform(M);
+
+	if (CPhysicsShellHolder* sh = object().cast_physics_shell_holder())
+	{
+		if (bActivate)
+		{
+			sh->activate_physic_shell();
+		}
+
+		if (sh->PPhysicsShell())
+		{
+			sh->PPhysicsShell()->SetTransform(M, mh_unspecified);
+		}
+	}
+}
+
 LPCSTR CScriptGameObject::bones_protection_sect()
 {
 	if (IKinematics* pKinematics = PKinematics(object().Visual()))

@@ -948,6 +948,7 @@ public:
 			LPCSTR				bones_protection_sect();
 			//Anything with PPhysicShell (ie. car, actor, stalker, monster, heli)
 			void				ForceSetPosition(Fvector pos, bool bActivate = false);
+			void				ForceSetTransform(Fvector pos, Fvector hpb, bool bActivate = false);
 
 			//Artifacts
 			float				GetArtefactHealthRestoreSpeed();
