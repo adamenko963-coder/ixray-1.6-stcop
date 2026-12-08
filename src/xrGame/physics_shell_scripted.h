@@ -35,5 +35,8 @@ public:
 	bool	isBreakable			( )							{ return physics_impl(). isBreakable( ); }
 	void	get_LinearVel		(Fvector& velocity) const	{ physics_impl().get_LinearVel( velocity ); }
 	void	get_AngularVel		(Fvector& velocity)	const	{ physics_impl().get_AngularVel( velocity ); }
+	// zmod: build ghosts must not push NPCs / monsters / corpses
+	void	DisableCollision	( )							{ physics_impl().DisableCollision( ); }
+	void	EnableCollision		( )							{ physics_impl().EnableCollision( ); }
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 };

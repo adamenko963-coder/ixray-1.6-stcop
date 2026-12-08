@@ -75,6 +75,8 @@ void cphysics_shell_scripted::script_register( lua_State *L )
 			.def("is_breakable",				&cphysics_shell_scripted::isBreakable)
 			.def("get_linear_vel",				&cphysics_shell_scripted::get_LinearVel)
 			.def("get_angular_vel",				&cphysics_shell_scripted::get_AngularVel)
+			.def("disable_collision",			&cphysics_shell_scripted::DisableCollision)
+			.def("enable_collision",			&cphysics_shell_scripted::EnableCollision)
 		];
 }
 
