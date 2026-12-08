@@ -977,4 +977,4 @@ if(dbg_draw_doors)
 	//DBG_ClosedCashedDraw( 50000000 );
 
 	return true;
-}
+}

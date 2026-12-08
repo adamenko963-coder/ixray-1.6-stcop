@@ -98,4 +98,4 @@ void	anim_script_callback::update( CGameObject &O )
 	O.callback		(GameObject::eScriptAnimation)	( on_end );
 	on_end		= false;
 	on_begin	= false;
-}
+}
