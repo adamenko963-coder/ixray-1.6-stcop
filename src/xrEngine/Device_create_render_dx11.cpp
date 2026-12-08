@@ -125,6 +125,8 @@ void CreateRDoc()
 	}
 }
 
+IDXGIAdapter* select_gpu_adapter();
+
 bool CreateD3D11()
 {
 	CreateRDoc();
@@ -170,11 +172,25 @@ bool CreateD3D11()
 			D3D_FEATURE_LEVEL_10_1
 		};
 
+		IDXGIAdapter* pickAdapter = select_gpu_adapter();
 		HRESULT R = D3D11CreateDeviceAndSwapChain(
-			0, D3D_DRIVER_TYPE_HARDWARE, nullptr, createDeviceFlags, pFeatureLevels,
+			pickAdapter, pickAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, nullptr, createDeviceFlags, pFeatureLevels,
 			std::size(pFeatureLevels), D3D11_SDK_VERSION, &sd, (IDXGISwapChain**)&HWSwapchain,
 			(ID3D11Device**)&HWRenderDevice, &FeatureLevel, (ID3D11DeviceContext**)&HWRenderContext
 		);
+		if (pickAdapter)
+		{
+			pickAdapter->Release();
+			if (FAILED(R))
+			{
+				Msg("! r_gpu: device creation on selected adapter failed (0x%08x), falling back to Windows default", R);
+				R = D3D11CreateDeviceAndSwapChain(
+					0, D3D_DRIVER_TYPE_HARDWARE, nullptr, createDeviceFlags, pFeatureLevels,
+					std::size(pFeatureLevels), D3D11_SDK_VERSION, &sd, (IDXGISwapChain**)&HWSwapchain,
+					(ID3D11Device**)&HWRenderDevice, &FeatureLevel, (ID3D11DeviceContext**)&HWRenderContext
+				);
+			}
+		}
 
 		// main anotation
 		

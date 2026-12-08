@@ -155,6 +155,132 @@ void fill_vid_mode_list()
 	}
 }
 
+// ---- ZMOD: GPU adapter selection (r_gpu) ----
+#include <dxgi1_6.h>
+ENGINE_API string256 psGpuAdapter = "gpu_default";
+ENGINE_API xr_token* gpu_adapter_token = nullptr;
+
+static bool gpu_adapter_name(IDXGIAdapter1* a, xr_vector<LPCSTR>& names, string256& out)
+{
+	DXGI_ADAPTER_DESC1 d = {};
+	if (FAILED(a->GetDesc1(&d))) return false;
+	if (d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) return false;
+	string256 base = {};
+	WideCharToMultiByte(CP_ACP, 0, d.Description, -1, base, sizeof(base) - 8, nullptr, nullptr);
+	for (char* c = base; *c; ++c) if (*c == '\r' || *c == '\n' || *c == '\t') *c = ' ';
+	xr_strcpy(out, base);
+	int n = 2;
+	while (std::find_if(names.begin(), names.end(), [&](LPCSTR x) { return !_stricmp(x, out); }) != names.end())
+		xr_sprintf(out, "%s #%d", base, n++);
+	return true;
+}
+
+void fill_gpu_adapter_list()
+{
+	if (gpu_adapter_token != nullptr) return;
+	xr_vector<LPCSTR> names;
+	names.push_back(xr_strdup("gpu_default"));
+	names.push_back(xr_strdup("gpu_high_perf"));
+	names.push_back(xr_strdup("gpu_low_power"));
+
+	IDXGIFactory1* f = nullptr;
+	if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&f))) && f)
+	{
+		IDXGIAdapter1* a = nullptr;
+		for (UINT i = 0; f->EnumAdapters1(i, &a) != DXGI_ERROR_NOT_FOUND; ++i)
+		{
+			string256 nm;
+			if (gpu_adapter_name(a, names, nm))
+			{
+				names.push_back(xr_strdup(nm));
+				Msg("* GPU adapter [%u]: %s", i, nm);
+			}
+			a->Release();
+		}
+		f->Release();
+	}
+
+	u32 cnt = (u32)names.size() + 1;
+	gpu_adapter_token = xr_alloc<xr_token>(cnt);
+	for (u32 i = 0; i < names.size(); ++i)
+	{
+		gpu_adapter_token[i].id = i;
+		gpu_adapter_token[i].name = names[i];
+	}
+	gpu_adapter_token[cnt - 1].id = -1;
+	gpu_adapter_token[cnt - 1].name = nullptr;
+}
+
+// Returns an AddRef'ed adapter for the current r_gpu setting, or nullptr for the Windows default.
+IDXGIAdapter* select_gpu_adapter()
+{
+	if (!xr_strcmp(psGpuAdapter, "gpu_default") || !psGpuAdapter[0])
+		return nullptr;
+
+	IDXGIFactory1* f = nullptr;
+	if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&f))) || !f)
+		return nullptr;
+
+	IDXGIAdapter* result = nullptr;
+	bool perf = !xr_strcmp(psGpuAdapter, "gpu_high_perf");
+	bool lowp = !xr_strcmp(psGpuAdapter, "gpu_low_power");
+	if (perf || lowp)
+	{
+		IDXGIFactory6* f6 = nullptr;
+		if (SUCCEEDED(f->QueryInterface(IID_PPV_ARGS(&f6))) && f6)
+		{
+			IDXGIAdapter1* a = nullptr;
+			DXGI_GPU_PREFERENCE pref = perf ? DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE : DXGI_GPU_PREFERENCE_MINIMUM_POWER;
+			for (UINT i = 0; !result && SUCCEEDED(f6->EnumAdapterByGpuPreference(i, pref, IID_PPV_ARGS(&a))); ++i)
+			{
+				DXGI_ADAPTER_DESC1 d = {};
+				a->GetDesc1(&d);
+				if (!(d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE))
+					result = a;
+				else
+					a->Release();
+			}
+			f6->Release();
+		}
+		else
+			Msg("! r_gpu: IDXGIFactory6 not available, using Windows default");
+	}
+	else
+	{
+		xr_vector<LPCSTR> names;
+		IDXGIAdapter1* a = nullptr;
+		for (UINT i = 0; !result && f->EnumAdapters1(i, &a) != DXGI_ERROR_NOT_FOUND; ++i)
+		{
+			string256 nm;
+			if (gpu_adapter_name(a, names, nm))
+			{
+				if (!_stricmp(nm, psGpuAdapter))
+				{
+					result = a;
+					break;
+				}
+				names.push_back(xr_strdup(nm));
+			}
+			a->Release();
+		}
+		for (LPCSTR n : names) xr_free(n);
+		if (!result)
+			Msg("! r_gpu: adapter [%s] not found, using Windows default", psGpuAdapter);
+	}
+	f->Release();
+
+	if (result)
+	{
+		DXGI_ADAPTER_DESC d = {};
+		result->GetDesc(&d);
+		string256 nm = {};
+		WideCharToMultiByte(CP_ACP, 0, d.Description, -1, nm, sizeof(nm), nullptr, nullptr);
+		Msg("* r_gpu [%s] -> using adapter: %s", psGpuAdapter, nm);
+	}
+	return result;
+}
+// ---- /ZMOD ----
+
 bool CreateD3D9();
 bool UpdateBuffersD3D9();
 void ResizeBuffersD3D9(u16 Width, u16 Height);
@@ -185,6 +311,7 @@ bool CRenderDevice::InitRenderDevice(APILevel API)
 {
 	PROF_EVENT("InitRenderDevice");
 	fill_vid_mode_list();
+	fill_gpu_adapter_list();
 
 	CImGuiManager& ImManager = CImGuiManager::Instance();
 

@@ -359,6 +359,32 @@ public:
 		}
 	}
 };
+// ZMOD: GPU adapter selection, applied on next launch
+extern ENGINE_API string256 psGpuAdapter;
+extern ENGINE_API xr_token* gpu_adapter_token;
+void fill_gpu_adapter_list();
+class CCC_GpuAdapter : public CCC_Token
+{
+	u32		_dummy;
+public :
+					CCC_GpuAdapter(LPCSTR N) : CCC_Token(N, &_dummy, nullptr) { bEmptyArgsHandled = FALSE; };
+	virtual void	Execute(LPCSTR args)
+	{
+		string256 v;
+		xr_strcpy(v, args);
+		_Trim(v);
+		if (!v[0]) return;
+		xr_strcpy(psGpuAdapter, v);
+	}
+	virtual void	Status	(TStatus& S)	{ xr_strcpy(S, sizeof(S), psGpuAdapter); }
+	virtual xr_token* GetToken()			{ fill_gpu_adapter_list(); return gpu_adapter_token; }
+	virtual void	Info	(TInfo& I)		{ xr_strcpy(I, sizeof(I), "GPU adapter to use (applied on next launch)"); }
+	virtual void fill_tips(vecTips& tips, u32 mode)
+	{
+		for (xr_token* t = GetToken(); t && t->name; ++t)
+			tips.push_back(t->name);
+	}
+};
 class CCC_VidMode : public CCC_Token
 {
 	u32		_dummy;
@@ -733,6 +759,7 @@ void CCC_Register()
 
 	// General video control
 	CMD1(CCC_VidMode, "vid_mode");
+	CMD1(CCC_GpuAdapter, "r_gpu");
 	CMD3(CCC_Token, "vid_scale_preset", &ps_render_scale_preset, vid_scale_preset_token);
 	CMD4(CCC_Float, "vid_scale", &ps_render_scale, 0.3f, 2.0f);
 	CMD3(CCC_Token, "vid_scale_mode", &ps_proxy_r_scale_mode, qscale_mode_token);
