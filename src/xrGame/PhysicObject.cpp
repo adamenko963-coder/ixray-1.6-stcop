@@ -396,6 +396,13 @@ void CPhysicObject::PHObjectPositionUpdate	()
 		}
 		else
 			m_pPhysicsShell->InterpolateGlobalTransform(&XFORM());
+
+		if (m_zmod_scale != 1.f)
+		{
+			XFORM().i.mul(m_zmod_scale);
+			XFORM().j.mul(m_zmod_scale);
+			XFORM().k.mul(m_zmod_scale);
+		}
 	}
 
 

@@ -74,6 +74,8 @@ private:
 			void						set_door_ignore_dynamics		( );
 			void						unset_door_ignore_dynamics		( );
 public:
+	float					m_zmod_scale = 1.f;	// zmod: uniform visual scale set from scripts
+
 			bool						get_door_vectors				( Fvector& closed, Fvector& open ) const;
 
 			virtual CPhysicsShellHolder* cast_physics_shell_holder() { return this; }

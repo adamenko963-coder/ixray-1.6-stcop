@@ -9,6 +9,7 @@
 #include "StdAfx.h"
 #include "pch_script.h"
 #include "Actor.h"
+#include "PhysicObject.h"
 #include "script_game_object.h"
 #include "ai_space.h"
 #include "../xrScripts/script_engine.h"
@@ -1756,6 +1757,16 @@ void CScriptGameObject::ForceSetTransform(Fvector pos, Fvector hpb, bool bActiva
 
 	object().XFORM().set(M);
 	object().spatial_move();
+}
+
+// zmod: uniform scale of a physic object's visual (e.g. far airplane drawn closer and smaller)
+void CScriptGameObject::SetVisualScale(float scale)
+{
+	if (CPhysicObject* po = object().cast_physics_object())
+	{
+		if (scale < 0.001f) scale = 0.001f;
+		po->m_zmod_scale = scale;
+	}
 }
 
 LPCSTR CScriptGameObject::bones_protection_sect()
