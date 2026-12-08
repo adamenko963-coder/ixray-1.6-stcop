@@ -29,7 +29,9 @@ CScriptSound::CScriptSound				(LPCSTR caSoundName, ESoundTypes sound_type)
 
 CScriptSound::~CScriptSound		() noexcept(false)
 {
-	THROW3					(!m_sound._feedback(),"playing sound is not completed, but is destroying",m_sound._handle() ? m_sound._handle()->file_name() : "unknown");
+	// zmod: a script sound may still be playing when Lua closes (e.g. on exit) - stop it instead of aborting
+	if (::Sound && m_sound._feedback())
+		m_sound.stop			();
 	m_sound.destroy			();
 }
 
