@@ -59,6 +59,14 @@ void CScriptSound::PlayAtPos		(CScriptGameObject *object, const Fvector &positio
 	m_sound.play_at_pos			((object) ? &object->object() : nullptr, position,flags,delay);
 }
 
+void CScriptSound::PlayAtPosOffset	(CScriptGameObject *object, const Fvector &position, float delay, int flags, float offset_sec)
+{
+	THROW3						(m_sound._handle(),"There is no sound",*m_caSoundToPlay);
+	m_sound.play_at_pos			((object) ? &object->object() : nullptr, position,flags,delay);
+	if (m_sound._feedback())
+		m_sound._feedback()->set_start_offset(offset_sec);
+}
+
 void CScriptSound::PlayNoFeedback	(CScriptGameObject *object,	u32 flags/*!< Looping */, float delay/*!< Delay */, Fvector pos, float vol)
 {
 	THROW3						(m_sound._handle(),"There is no sound",*m_caSoundToPlay);

@@ -47,8 +47,9 @@ void CSoundRender_Emitter::update(float dt)
     	break;
 	case stStarting:
 		if (iPaused)						break;
-		fTimeStarted						= fTime;
-		fTimeToStop							= fTime + get_length_sec();
+		if (m_zmod_start_offset >= get_length_sec()) m_zmod_start_offset = 0.f;
+		fTimeStarted						= fTime - m_zmod_start_offset;
+		fTimeToStop							= fTime + get_length_sec() - m_zmod_start_offset;
 		fTimeToPropagade					= fTime;
 		fade_volume							= 1.f;
 		occluder_volume						= SoundRender->get_occlusion	(p_source.position,.2f,occluder);
@@ -56,11 +57,15 @@ void CSoundRender_Emitter::update(float dt)
 		if (update_culling(dt))	
 		{
 			m_current_state					= stPlaying;
-			set_cursor						(0);
+			if (m_zmod_start_offset > 0.f)
+				set_cursor					(calc_cursor(fTimeStarted, fTime, get_length_sec(), source()->m_wformat));
+			else
+				set_cursor					(0);
 			SoundRender->i_start			(this);
 		}
 		else 
 			m_current_state					= stSimulating;
+		m_zmod_start_offset					= 0.f;
 		break;
 	case stStartingLoopedDelayed:
 		if (iPaused)						break;

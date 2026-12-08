@@ -186,6 +186,8 @@ public:
 	virtual void					stop					(BOOL bDeffered)											= 0;
 	virtual	const CSound_params*	get_params				( )															= 0;
 	virtual u32						play_time				( )															= 0;
+	// ZMOD: start playback from this position (seconds); call right after play()
+	virtual void					set_start_offset		(float sec)													{}
 };
 
 /// definition (Sound Stream Interface)

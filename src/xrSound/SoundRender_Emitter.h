@@ -57,6 +57,7 @@ public:
 	BOOL						bStopping;
 	BOOL						bRewind;
 	float						fTimeStarted;			// time of "Start"
+	float						m_zmod_start_offset = 0.f;	// ZMOD: seek on start (sec)
 	float						fTimeToStop;			// time to "Stop"
 	float						fTimeToPropagade;
 
@@ -97,6 +98,7 @@ public:
 	void						pause					(BOOL bVal, int id);
 
 	virtual u32					play_time				();
+	virtual void				set_start_offset		(float sec) { m_zmod_start_offset = sec > 0.f ? sec : 0.f; }
 
 	CSoundRender_Emitter		();
 	~CSoundRender_Emitter		();

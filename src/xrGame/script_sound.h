@@ -29,6 +29,7 @@ public:
 	IC		void				PlayAtPos			(CScriptGameObject *object, const Fvector &position);
 	IC		void				PlayAtPos			(CScriptGameObject *object, const Fvector &position, float delay);
 			void				PlayAtPos			(CScriptGameObject *object, const Fvector &position, float delay, int flags);
+			void				PlayAtPosOffset		(CScriptGameObject *object, const Fvector &position, float delay, int flags, float offset_sec);
 			void				PlayNoFeedback		(CScriptGameObject *object,	u32 flags/*!< Looping */, float delay/*!< Delay */, Fvector pos, float vol);
 	IC		void				AttachTail			(LPCSTR caSoundName);
 	IC		void				Stop				();
