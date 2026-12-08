@@ -29,7 +29,12 @@ CBlend*	anim_script_callback::play_cycle( IKinematicsAnimated* sa,const shared_s
 {
 
 	MotionID	m	=	sa->LL_MotionID		( *anim )			;
-	R_ASSERT( m.valid( ) );
+	if (!m.valid())
+	{
+		Msg("! [ZMOD] play_cycle: motion [%s] not found in visual, skipped", anim.c_str() ? anim.c_str() : "");
+		is_set = false; on_end = false; on_begin = false;
+		return nullptr;
+	}
 	if(sa->LL_GetMotionDef	( m )->StopAtEnd())
 	{
 		on_end		= false;
